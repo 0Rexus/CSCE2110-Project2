@@ -40,6 +40,26 @@ static bool isValidFacilityId(const string& id) {
     return true;
 }
 
+static bool parseMenuChoice(const string& choiceStr, int& choiceOut) {
+    if (choiceStr.empty() || choiceStr.length() > 2) {
+        return false;
+    }
+    for (char ch : choiceStr) {
+        if (!isdigit(static_cast<unsigned char>(ch))) {
+            return false;
+        }
+    }
+    int value = 0;
+    for (char ch : choiceStr) {
+        value = (value * 10) + (ch - '0');
+    }
+    if (value < 0 || value > 17) {
+        return false;
+    }
+    choiceOut = value;
+    return true;
+}
+
 static bool loadFacilitiesFile(const string& filename,
                                const CampusGraph& graph,
                                HashTable& table,
@@ -66,7 +86,6 @@ static bool loadFacilitiesFile(const string& filename,
             continue;
         }
 
-        // Count pipe separators
         vector<string> fields;
         stringstream ss(cleaned);
         string item;
@@ -124,10 +143,8 @@ static bool loadFacilitiesFile(const string& filename,
             continue;
         }
 
-        // Use original building spelling from graph
         string buildingSpelling = graph.getOriginalSpelling(building);
 
-        // Check duplicate ID in hash table
         if (table.findById(normId) != nullptr) {
             cout << "Warning: " << filename
                  << ", line " << lineNumber
@@ -158,17 +175,25 @@ static bool loadFacilitiesFile(const string& filename,
 
 static void printMenu() {
     cout << "\n========================================\n";
-    cout << " Smart Campus Navigation System (M1)\n";
+    cout << " Smart Campus Navigation System\n";
     cout << "========================================\n";
     cout << "1. View all facilities\n";
     cout << "2. Search facility by ID\n";
-    cout << "3. View campus graph\n";
-    cout << "4. Display graph counts and degrees\n";
-    cout << "5. Find reachable buildings (BFS)\n";
-    cout << "6. Add department\n";
-    cout << "7. Search department\n";
-    cout << "8. Display department hierarchy\n";
-    cout << "9. Run preorder traversal\n";
+    cout << "3. Search facility by name\n";
+    cout << "4. Search facility by category\n";
+    cout << "5. View campus graph\n";
+    cout << "6. Display graph counts and degrees\n";
+    cout << "7. Find reachable buildings (BFS)\n";
+    cout << "8. Find shortest path (BFS)\n";
+    cout << "9. Add department\n";
+    cout << "10. Search department\n";
+    cout << "11. Display department hierarchy\n";
+    cout << "12. Preorder traversal\n";
+    cout << "13. Postorder traversal\n";
+    cout << "14. Level-order traversal\n";
+    cout << "15. Department statistics\n";
+    cout << "16. Facility category report\n";
+    cout << "17. Graph connectivity report\n";
     cout << "0. Exit\n";
     cout << "Enter your choice: ";
 }
@@ -177,7 +202,6 @@ int main(int argc, char* argv[]) {
     string dataDir = "data";
     if (argc > 1) {
         dataDir = argv[1];
-        // Strip trailing slash if present
         while (dataDir.length() > 1 && (dataDir.back() == '/' || dataDir.back() == '\\')) {
             dataDir.pop_back();
         }
@@ -188,7 +212,6 @@ int main(int argc, char* argv[]) {
     vector<Facility> acceptedFacilities;
     DepartmentTree deptTree;
 
-    // Load files in required order (LOAD-1)
     string buildingsFile = dataDir + "/buildings.txt";
     string connectionsFile = dataDir + "/connections.txt";
     string facilitiesFile = dataDir + "/facilities.txt";
@@ -199,32 +222,24 @@ int main(int argc, char* argv[]) {
     loadFacilitiesFile(facilitiesFile, campusGraph, facilityTable, acceptedFacilities);
     deptTree.loadFromFile(departmentsFile);
 
-    // Interactive menu loop
     string inputLine;
     while (true) {
         printMenu();
         if (!getline(cin, inputLine)) {
-            break; // EOF reached
+            break;
         }
 
         string choiceStr = trim(inputLine);
-        if (choiceStr.empty()) {
-            cout << "Invalid menu choice. Please enter a valid number.\n";
+        int choice = -1;
+        if (!parseMenuChoice(choiceStr, choice)) {
+            cout << "Invalid menu choice. Please enter a number between 0 and 17.\n";
             continue;
         }
-
-        if (choiceStr.length() != 1 || !isdigit(static_cast<unsigned char>(choiceStr[0]))) {
-            cout << "Invalid menu choice. Please enter a number between 0 and 9.\n";
-            continue;
-        }
-
-        int choice = choiceStr[0] - '0';
 
         if (choice == 0) {
             cout << "Exiting program. Goodbye!\n";
             break;
         } else if (choice == 1) {
-            // View all facilities (FAC-2)
             if (acceptedFacilities.empty()) {
                 cout << "\nNo facilities loaded.\n";
             } else {
@@ -236,7 +251,6 @@ int main(int argc, char* argv[]) {
                 cout << "Total facilities: " << acceptedFacilities.size() << "\n";
             }
         } else if (choice == 2) {
-            // Search facility by ID (FAC-3)
             cout << "Enter facility ID: ";
             string idInput;
             if (!getline(cin, idInput)) {
@@ -261,15 +275,56 @@ int main(int argc, char* argv[]) {
                 }
             }
         } else if (choice == 3) {
-            // View campus graph (GRAPH-3)
+            cout << "Enter facility name: ";
+            string nameInput;
+            if (!getline(cin, nameInput)) {
+                break;
+            }
+            string nameQuery = trim(nameInput);
+            if (nameQuery.empty()) {
+                cout << "Error: Facility name cannot be blank.\n";
+                continue;
+            }
+            vector<Facility> matches = facilityTable.findByName(nameQuery);
+            if (matches.empty()) {
+                cout << "No facilities found matching '" << nameQuery << "'.\n";
+                cout << "Matches: 0\n";
+            } else {
+                for (const auto& f : matches) {
+                    cout << f.getId() << " | " << f.getName() << " | "
+                         << f.getBuilding() << " | " << f.getCategory() << "\n";
+                }
+                cout << "Matches: " << matches.size() << "\n";
+            }
+        } else if (choice == 4) {
+            cout << "Enter facility category: ";
+            string catInput;
+            if (!getline(cin, catInput)) {
+                break;
+            }
+            string catQuery = trim(catInput);
+            if (catQuery.empty()) {
+                cout << "Error: Facility category cannot be blank.\n";
+                continue;
+            }
+            vector<Facility> matches = facilityTable.findByCategory(catQuery);
+            if (matches.empty()) {
+                cout << "No facilities found in category '" << catQuery << "'.\n";
+                cout << "Matches: 0\n";
+            } else {
+                for (const auto& f : matches) {
+                    cout << f.getId() << " | " << f.getName() << " | "
+                         << f.getBuilding() << " | " << f.getCategory() << "\n";
+                }
+                cout << "Matches: " << matches.size() << "\n";
+            }
+        } else if (choice == 5) {
             cout << "\nCampus Graph:\n";
             campusGraph.displayGraph();
-        } else if (choice == 4) {
-            // Display graph counts and degrees (GRAPH-4)
+        } else if (choice == 6) {
             cout << "\nCampus Graph Counts and Degrees:\n";
             campusGraph.displayCountsAndDegrees();
-        } else if (choice == 5) {
-            // Find reachable buildings (BFS-1, BFS-2, BFS-3)
+        } else if (choice == 7) {
             cout << "Enter starting building: ";
             string bInput;
             if (!getline(cin, bInput)) {
@@ -282,8 +337,30 @@ int main(int argc, char* argv[]) {
             }
             cout << "\n";
             campusGraph.runBFS(startBuilding);
-        } else if (choice == 6) {
-            // Add department (TREE-3)
+        } else if (choice == 8) {
+            cout << "Enter starting building: ";
+            string startInput;
+            if (!getline(cin, startInput)) {
+                break;
+            }
+            string startBuilding = trim(startInput);
+            if (startBuilding.empty()) {
+                cout << "Error: Building name cannot be blank.\n";
+                continue;
+            }
+            cout << "Enter destination building: ";
+            string destInput;
+            if (!getline(cin, destInput)) {
+                break;
+            }
+            string destBuilding = trim(destInput);
+            if (destBuilding.empty()) {
+                cout << "Error: Building name cannot be blank.\n";
+                continue;
+            }
+            cout << "\n";
+            campusGraph.findShortestPath(startBuilding, destBuilding);
+        } else if (choice == 9) {
             if (deptTree.isEmpty()) {
                 cout << "Tree is empty. Creating root department.\n";
                 cout << "Enter root department name: ";
@@ -338,8 +415,7 @@ int main(int argc, char* argv[]) {
                     cout << "Error: Failed to add department.\n";
                 }
             }
-        } else if (choice == 7) {
-            // Search department (TREE-4)
+        } else if (choice == 10) {
             cout << "Enter department name to search: ";
             string nameInput;
             if (!getline(cin, nameInput)) {
@@ -352,14 +428,26 @@ int main(int argc, char* argv[]) {
             }
             cout << "\n";
             deptTree.searchDepartment(deptName);
-        } else if (choice == 8) {
-            // Display department hierarchy (TREE-5)
+        } else if (choice == 11) {
             cout << "\nDepartment Hierarchy:\n";
             deptTree.displayHierarchy();
-        } else if (choice == 9) {
-            // Run preorder traversal (TREE-6)
+        } else if (choice == 12) {
             cout << "\nPreorder Traversal:\n";
             deptTree.preorderTraversal();
+        } else if (choice == 13) {
+            cout << "\nPostorder Traversal:\n";
+            deptTree.postorderTraversal();
+        } else if (choice == 14) {
+            cout << "\nLevel-Order Traversal:\n";
+            deptTree.levelOrderTraversal();
+        } else if (choice == 15) {
+            cout << "\nDepartment Statistics:\n";
+            deptTree.displayStatistics();
+        } else if (choice == 16) {
+            facilityTable.printCategoryReport();
+        } else if (choice == 17) {
+            cout << "\nGraph Connectivity Report:\n";
+            campusGraph.displayConnectivityReport();
         }
     }
 
