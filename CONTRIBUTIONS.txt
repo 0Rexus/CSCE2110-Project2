@@ -25,4 +25,15 @@ Ryan Anyanga:
 
 Rabin Chaudhary:
 - Department Tree (DepartmentTree.h, DepartmentTree.cpp, testdata/departments_edge.txt, testdata/departments_invalid.txt)
-  Individual Reflection:- I worked on Department Tree module and I implemented postorder               traversal, level order traversal, and department statistics for this final                  submission. I reviewed my code and tested the functions using professor's input             data files and some extra test files. I found and fixed some errors in the                  warning messages, and spelling and spacing. 
+
+- Implemented functions to add, search, and display departments.
+
+- Implemented preorder, postorder, and level-order traversals using queues where applicable.
+
+- Implements department statistics such as total departments, leaf departments, tree height, and maximum number of children.
+
+- Tested empty trees, root only trees, duplicate departments, unknown parents, and invalid records.
+
+- Implemented comments within functions and recorded tests of Department Trees in test_results.txt.
+
+ Individual Reflection:- I worked on Department Tree module and I implemented postorder traversal, level order traversal, and department statistics for this final submission. I reviewed my code and tested the functions using professor's input data files and some extra test files. I found and fixed some errors in the warning messages, and spelling and spacing. 
