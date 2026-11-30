@@ -1,10 +1,31 @@
 #include <map>
+#include <vector>
+#include <string>
+#include <utility>
+#include <iomanip>
 #include <iostream>
+#include <cctype>
+#include "HashTable.h"
 // Purpose: Implements the custom hash table used to store and search campus facilities by their IDs. Handles collisions, duplicate IDs, and hash table statistics.
 // Author: Ryan Anyanga
 
-#include "HashTable.h"
-#include <cctype>
+
+std::string normalizeForSearch(const std::string& input){
+    std::size_t first = input.find_first_not_of(" \t\r\n");
+    std::size_t last = input.find_last_not_of(" \t\r\n");
+    if (first == std::string::npos) {
+        return "";
+    }
+    std::string cleaned = input.substr(first, last - first + 1);
+    for (char& c : cleaned) {
+        c = static_cast<char>(
+            std::tolower(static_cast<unsigned char>(c))
+        );
+    }
+    return cleaned;
+}
+
+
 HashTable::HashTable(std::size_t capacity)
     : capacity(capacity == 0 ? 10 : capacity),
       entryCount(0),
@@ -63,6 +84,7 @@ Facility normalizedFacility(
 
 // Insert the facility
 buckets[index].push_back(normalizedFacility);
+facilitiesInOrder.push_back(normalizedFacility);
 entryCount++;
 return true;
 }
@@ -87,26 +109,24 @@ const Facility* HashTable::findById(const std::string& id) const {
 std::vector<Facility> HashTable::findByName(const std::string& name) const {
     std::vector<Facility> results;
 
-    for (const auto& bucket : buckets) {
-        for (const auto& facility : bucket) {
-            if (facility.getName() == name) {
+    
+        for (const auto& facility : facilitiesInOrder) {
+            if (normalizeForSearch(facility.getName()) == normalizeForSearch(name)) {
                 results.push_back(facility);
             }
         }
-    }
+    
 
     return results;
 }
 std::vector<Facility> HashTable::findByCategory(const std::string& category) const {
     std::vector<Facility> results;
 
-    for (const auto& bucket : buckets) {
-        for (const auto& facility : bucket) {
-            if (facility.getCategory() == category) {
+    for (const auto& facility : facilitiesInOrder) {
+            if (normalizeForSearch(facility.getCategory()) == normalizeForSearch(category)) {
                 results.push_back(facility);
             }
         }
-    }
 
     return results;
 }
@@ -134,24 +154,47 @@ std::size_t HashTable::getCollisionCount() const {
 }
 
 void HashTable::printCategoryReport() const {
-    std::map<std::string, int> categoryCounts;
-
-    // Count facilities in each category
-    for (const auto& bucket : buckets) {
-        for (const auto& facility : bucket) {
-            categoryCounts[facility.getCategory()]++;
-        }
-    }
-
-    // Display the report
     std::cout << "\nFacility Category Report\n";
     std::cout << "------------------------\n";
 
-    for (const auto& category : categoryCounts) {
-        std::cout << category.first << ": "
-                  << category.second << '\n';
+    // Handle an empty facility database
+    if (entryCount == 0) {
+        std::cout << "No facilities are available.\n";
+        std::cout << "Total Facilities: 0\n";
+        return;
     }
 
-    std::cout << "Total Facilities: "
-              << entryCount << '\n';
+    // Store normalized category, original spelling, and count
+    std::map<std::string, std::pair<std::string, int>> categoryCounts;
+    std::vector<std::string> categoryOrder;
+
+    // Count facilities in their original insertion order
+    for (const auto& facility : facilitiesInOrder) {
+        std::string original = facility.getCategory();
+        std::string key = normalizeForSearch(original);
+
+        auto& entry = categoryCounts[key];
+
+        if (entry.second == 0) {
+            entry.first = original;
+            categoryOrder.push_back(key);
+        }
+
+        entry.second++;
+    }
+
+    // Display categories with counts and percentages
+    for (const auto& key : categoryOrder) {
+        const auto& category = categoryCounts.at(key);
+
+        double percentage =
+            (category.second * 100.0) / entryCount;
+
+        std::cout << category.first << ": "
+                  << category.second << " ("
+                  << std::fixed << std::setprecision(1)
+                  << percentage << "%)\n";
+    }
+
+    std::cout << "Total Facilities: " << entryCount << '\n';
 }

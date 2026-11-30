@@ -1,0 +1,4 @@
+test_hash
+*.o
+*.out
+.DS_Store

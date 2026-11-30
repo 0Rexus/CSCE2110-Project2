@@ -9,6 +9,7 @@
 class HashTable {
 private:
      std::vector<std::vector<Facility>> buckets;
+     std::vector<Facility> facilitiesInOrder;
      std::size_t capacity;
      std::size_t entryCount;
      std::size_t collisionCount;

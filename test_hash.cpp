@@ -1,5 +1,6 @@
 #include <iostream>
 #include "HashTable.h"
+#include <cassert>
 
 int main() {
     HashTable table(10);
@@ -70,6 +71,14 @@ std::cout << "Missing facility: "
           << (table.findById("F999") == nullptr) << '\n';
 // Test the facility category report
 table.printCategoryReport();
- return 0;
 
+assert(table.findByName(" library ").size() == 1);
+assert(table.findByName("LIBRARY").size() == 1);
+assert(table.findByCategory(" technology ").size() == 1);
+assert(table.findByCategory("TECHNOLOGY").size() == 1);
+assert(table.getEntryCount() == 3);
+
+HashTable emptyTable(10);
+emptyTable.printCategoryReport();
+return 0;
 }
