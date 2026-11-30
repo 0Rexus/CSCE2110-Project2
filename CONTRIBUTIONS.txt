@@ -1,8 +1,17 @@
 CSCE 2110 Project 2 - Milestone 1 Contributions
 
 Liam Roche:
+Milestone 1:
 - Campus Graph (CampusGraph.h, CampusGraph.cpp)
 - BFS Algorithm
+Final:
+- Shortest Path BFS
+- test_graph.cpp
+- Graph connetions
+- testdata
+- Final 17 option main.cpp
+Reflection:
+I implemented the CampusGraph modules, including validations, BFS reachability, shortest path, and the connectivity, and set up all 17 menu options in main.cpp. Extended BFS to reconstruct the shortest paths. Integrated the group's modules.
 
 Ryan Anyanga:
 - Implemented and improved the custom hash table for storing campus facility information using facility IDs.
