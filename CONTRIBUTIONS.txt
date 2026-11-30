@@ -5,8 +5,23 @@ Liam Roche:
 - BFS Algorithm
 
 Ryan Anyanga:
-- Facility Class (Facility.h, Facility.cpp)
-- Hash Table (HashTable.h, HashTable.cpp)
+- Implemented and improved the custom hash table for storing campus facility information using facility IDs.
+
+- Developed facility search functionality, including case-insensitive name and category searches.
+
+- Implemented duplicate facility ID validation and collision tracking.
+
+- Completed the Facility Category Report to display category counts, percentages, and total facilities.
+
+- Added functionality to preserve the original category spelling and insertion order.
+
+- Improved input normalization to handle capitalization and extra whitespace.
+
+- Added test cases in test_hash.cpp to verify facility searches, entry counts, and empty database handling.
+
+- Compiled and tested the hash-table implementation successfully using C++17.
+
+- Used GitHub for version control, committed my changes, and resolved a merge conflict while updating my branch.
 
 Rabin Chaudhary:
 - Department Tree (DepartmentTree.h, DepartmentTree.cpp)
