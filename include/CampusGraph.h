@@ -29,6 +29,8 @@ public:
     void displayGraph() const;
     void displayCountsAndDegrees() const;
     void runBFS(const string& startBuilding) const;
+    void findShortestPath(const string& startBuilding, const string& endBuilding) const;
+    void displayConnectivityReport() const;
 
     int findBuildingIndex(const string& name) const;
     bool hasBuilding(const string& name) const;

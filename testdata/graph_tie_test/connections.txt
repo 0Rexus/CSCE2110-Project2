@@ -1,0 +1,12 @@
+# Connections with tie routes and validation cases
+North Hall | East Hall
+North Hall | West Hall
+East Hall | South Hall
+West Hall | South Hall
+Art Annex | Music Hall
+# Reversed duplicate (should reject)
+East Hall | North Hall
+# Self-connection (should reject)
+Tower #5 | Tower #5
+# Unknown building (should reject)
+North Hall | Phantom Hall
