@@ -160,7 +160,6 @@ bool CampusGraph::loadConnections(const string& filename) {
             continue;
         }
 
-        // Check if connection already exists (undirected, check idxB in idxA's neighbors)
         bool alreadyConnected = false;
         for (int neighbor : vertices[idxA].neighbors) {
             if (neighbor == idxB) {
@@ -177,7 +176,6 @@ bool CampusGraph::loadConnections(const string& filename) {
             continue;
         }
 
-        // Valid undirected edge: add to both endpoints preserving insertion order
         vertices[idxA].neighbors.push_back(idxB);
         vertices[idxB].neighbors.push_back(idxA);
         totalConnections++;
@@ -235,7 +233,7 @@ void CampusGraph::runBFS(const string& startBuilding) const {
 
     int startIdx = findBuildingIndex(startBuilding);
     if (startIdx == -1) {
-        cout << "Error: Building '" << startBuilding << "' not found in campus graph." << endl;
+        cout << "Error: Building '" << trim(startBuilding) << "' not found in campus graph." << endl;
         return;
     }
 
@@ -243,7 +241,6 @@ void CampusGraph::runBFS(const string& startBuilding) const {
     vector<int> distance(vertices.size(), 0);
     queue<int> q;
 
-    // Mark visited at enqueue as required by BFS-1
     visited[startIdx] = true;
     distance[startIdx] = 0;
     q.push(startIdx);
@@ -260,7 +257,7 @@ void CampusGraph::runBFS(const string& startBuilding) const {
 
         for (int neighbor : vertices[current].neighbors) {
             if (!visited[neighbor]) {
-                visited[neighbor] = true; // Mark when added to queue
+                visited[neighbor] = true;
                 distance[neighbor] = distance[current] + 1;
                 q.push(neighbor);
             }
@@ -268,4 +265,156 @@ void CampusGraph::runBFS(const string& startBuilding) const {
     }
 
     cout << "Reachable: " << reachableCount << " of " << vertices.size() << " buildings" << endl;
+}
+
+void CampusGraph::findShortestPath(const string& startBuilding, const string& endBuilding) const {
+    if (vertices.empty()) {
+        cout << "Campus graph has no buildings loaded." << endl;
+        return;
+    }
+
+    string cleanedStart = trim(startBuilding);
+    string cleanedEnd = trim(endBuilding);
+    if (cleanedStart.empty() || cleanedEnd.empty()) {
+        cout << "Error: Building name cannot be blank." << endl;
+        return;
+    }
+
+    int startIdx = findBuildingIndex(cleanedStart);
+    int destIdx = findBuildingIndex(cleanedEnd);
+
+    if (startIdx == -1 || destIdx == -1) {
+        if (startIdx == -1) {
+            cout << "Error: Starting building '" << cleanedStart << "' not found in campus graph." << endl;
+        }
+        if (destIdx == -1) {
+            cout << "Error: Destination building '" << cleanedEnd << "' not found in campus graph." << endl;
+        }
+        return;
+    }
+
+    if (startIdx == destIdx) {
+        cout << vertices[startIdx].name << endl;
+        cout << "Number of connections: 0" << endl;
+        return;
+    }
+
+    vector<bool> visited(vertices.size(), false);
+    vector<int> parent(vertices.size(), -1);
+    queue<int> q;
+
+    visited[startIdx] = true;
+    q.push(startIdx);
+
+    bool found = false;
+    while (!q.empty() && !found) {
+        int current = q.front();
+        q.pop();
+
+        for (int neighbor : vertices[current].neighbors) {
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                parent[neighbor] = current;
+                q.push(neighbor);
+                if (neighbor == destIdx) {
+                    found = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!found) {
+        cout << "No path exists between " << vertices[startIdx].name
+             << " and " << vertices[destIdx].name << "." << endl;
+        return;
+    }
+
+    vector<int> path;
+    for (int curr = destIdx; curr != -1; curr = parent[curr]) {
+        path.push_back(curr);
+    }
+
+    for (int i = static_cast<int>(path.size()) - 1; i >= 0; i--) {
+        cout << vertices[path[i]].name << endl;
+    }
+    cout << "Number of connections: " << (path.size() - 1) << endl;
+}
+
+void CampusGraph::displayConnectivityReport() const {
+    if (vertices.empty()) {
+        cout << "Campus graph has no buildings loaded." << endl;
+        cout << "Total buildings: 0" << endl;
+        cout << "Total connections: 0" << endl;
+        cout << "Highest degree: None" << endl;
+        cout << "Isolated buildings: None" << endl;
+        cout << "Connected components: 0" << endl;
+        return;
+    }
+
+    size_t maxDegree = 0;
+    for (const auto& v : vertices) {
+        if (v.neighbors.size() > maxDegree) {
+            maxDegree = v.neighbors.size();
+        }
+    }
+
+    vector<string> highestDegreeBuildings;
+    vector<string> isolatedBuildings;
+    for (const auto& v : vertices) {
+        if (v.neighbors.size() == maxDegree) {
+            highestDegreeBuildings.push_back(v.name);
+        }
+        if (v.neighbors.empty()) {
+            isolatedBuildings.push_back(v.name);
+        }
+    }
+
+    int components = 0;
+    vector<bool> visited(vertices.size(), false);
+    for (size_t i = 0; i < vertices.size(); i++) {
+        if (!visited[i]) {
+            components++;
+            queue<int> q;
+            visited[i] = true;
+            q.push(static_cast<int>(i));
+
+            while (!q.empty()) {
+                int current = q.front();
+                q.pop();
+
+                for (int neighbor : vertices[current].neighbors) {
+                    if (!visited[neighbor]) {
+                        visited[neighbor] = true;
+                        q.push(neighbor);
+                    }
+                }
+            }
+        }
+    }
+
+    cout << "Total buildings: " << vertices.size() << endl;
+    cout << "Total connections: " << totalConnections << endl;
+    cout << "Highest degree (" << maxDegree << "): ";
+    for (size_t i = 0; i < highestDegreeBuildings.size(); i++) {
+        cout << highestDegreeBuildings[i];
+        if (i + 1 < highestDegreeBuildings.size()) {
+            cout << ", ";
+        }
+    }
+    cout << endl;
+
+    cout << "Isolated buildings: ";
+    if (isolatedBuildings.empty()) {
+        cout << "None";
+    } else {
+        for (size_t i = 0; i < isolatedBuildings.size(); i++) {
+            cout << isolatedBuildings[i];
+            if (i + 1 < isolatedBuildings.size()) {
+                cout << ", ";
+            }
+        }
+    }
+    cout << endl;
+    cout << "Connected components: " << components << endl;
 }
