@@ -1,4 +1,14 @@
+# Compiled files
 test_hash
 *.o
 *.out
 .DS_Store
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+
+# Archives
+*.zip
+*.tar.gz

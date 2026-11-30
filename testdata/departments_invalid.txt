@@ -1,0 +1,11 @@
+# Testing invalid department records
+University|NONE
+College of Engineering|University
+Computer Science|College of Engineering
+computer science|University
+Biology|Unknown Department
+Mathematics
+Physics|University|Extra
+|University
+Chemistry|
+College of Science|University
