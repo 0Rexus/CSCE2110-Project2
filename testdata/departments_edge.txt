@@ -1,0 +1,12 @@
+# DepartmentName|ParentName
+University|NONE
+College of Engineering|University
+Computer Science|College of Engineering
+computer science|University
+Mathematics|Unknown College
+BadLine
+Too|Many|Fields
+|University
+Physics|
+Nursing | university
+Room #5 | Nursing

@@ -1,0 +1,86 @@
+PROJECT 2 - FINAL SUBMISSION
+TEST RESULTS
+
+MEMBER C - DEPARTMENT TREE
+
+Test TREE-F01: Postorder Traversal
+Input: data/departments.txt
+Expected: Children before parents, preserving sibling order.
+Actual: Computer Science, Electrical Engineering,
+College of Engineering, Mathematics, Physics,
+College of Science, University.
+Result: PASS
+
+Test TREE-F02: Level-Order Traversal
+Input: data/departments.txt
+Expected: Departments displayed level by level.
+Actual: University, College of Engineering,
+College of Science, Computer Science,
+Electrical Engineering, Mathematics, Physics.
+Result: PASS
+
+Test TREE-F03: Sample Tree Statistics
+Input: data/departments.txt
+Expected: Total 7, Leaves 4, Height 2,
+Maximum Children 2.
+Actual: Total 7, Leaves 4, Height 2,
+Maximum Children 2.
+Result: PASS
+
+Test TREE-F04: Root-Only Tree Statistics
+Input: Add University as the only department.
+Expected: Total 1, Leaves 1, Height 0,
+Maximum Children 0.
+Actual: Total 1, Leaves 1, Height 0,
+Maximum Children 0.
+Result: PASS
+
+Test TREE-F05: Empty Tree Statistics
+Input: Empty department tree.
+Expected: Total 0, Leaves 0, Height N/A,
+Maximum Children 0.
+Actual: Total 0, Leaves 0, Height N/A,
+Maximum Children 0.
+Result: PASS
+
+Test TREE-F06: Empty Tree Traversals
+Input: Empty DepartmentTree
+Expected: Preorder, postorder, and level-order display
+an empty-tree message without crashing.
+Actual: All three displayed "Department tree is empty."
+Result: PASS
+
+Test TREE-F07: Root-Only Tree Traversals
+Input: Add University as the only department.
+Expected: Preorder, postorder, and level-order each
+display University exactly once.
+Actual: All three traversals displayed University once.
+Result: PASS
+
+Test TREE-F08: Duplicate Department Validation
+Input: Add "Computer Science" and then
+"computer science" under University.
+Expected: The duplicate is rejected, returning 0.
+Actual: The duplicate returned 0.
+Result: PASS
+
+Test TREE-F09: Unknown Parent Validation
+Input: Add "Mathematics" under "Unknown College".
+Expected: The addition is rejected, returning 0,
+and the existing hierarchy remains unchanged.
+Actual: Returned 0. The hierarchy contained only
+University and Computer Science.
+Result: PASS
+
+Test TREE-F10: Department File Validation
+Input: testdata/departments_edge.txt
+Expected: 5 accepted records and 6 rejected records.
+All invalid records display warnings with filename,
+line number, and rejection reason.
+Expected statistics: Total 5, Leaves 2, Height 2,
+Maximum Children 2.
+
+Actual: 5 accepted and 6 rejected.
+Warnings correctly displayed for lines 5-10.
+Hierarchy and statistics matched expected results.
+Result: PASS
